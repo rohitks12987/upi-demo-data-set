@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Transaction Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Transaction Analysis</h1>
+
+    <form action="/analyze_transaction" method="post">
+        <input type="text" name="transaction_id" placeholder="Enter Transaction ID" required>
+        <button type="submit">Submit</button>
+    </form>
+
+    {% if error %}
+        <p style="color:red">{{ error }}</p>
+    {% endif %}
+
+    {% if transaction %}
+        <h2>Transaction Details</h2>
+        <p><b>ID:</b> {{ transaction.TransactionID }}</p>
+        <p><b>Date:</b> {{ transaction.Date }}</p>
+        <p><b>Sender:</b> {{ transaction.Sender }}</p>
+        <p><b>Receiver:</b> {{ transaction.Receiver }}</p>
+        <p><b>Type:</b> {{ transaction.Type }}</p>
+        <p><b>Location:</b> {{ transaction.Location }}</p>
+        <p><b>Device:</b> {{ transaction.Device }}</p>
+        <p><b>Amount:</b> ₹{{ transaction.Amount }}</p>
+        <p><b>Risk Score:</b>{{ transaction.RiskScore }}</span></p>
+   <hr>
+        <h3>All Transaction Type Breakdown</h3>
+        <div style="width: 80%; margin: auto;">
+            <canvas id="typeBreakdownChart"></canvas>
+        </div>
+        <script>
+            // Get data passed from Flask
+            const labels = JSON.parse('{{ chart_labels | tojson }}');
+            const data = JSON.parse('{{ chart_data | tojson | safe }}');
+
+            const ctx = document.getElementById('typeBreakdownChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar', // Change to 'pie' for a pie chart
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Number of Transactions',
+                        data: data,
+                        // Use a fixed set of colors or generate dynamically
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.5)',
+                            'rgba(54, 162, 235, 0.5)',
+                            'rgba(255, 206, 86, 0.5)',
+                            'rgba(75, 192, 192, 0.5)',
+                            'rgba(153, 102, 255, 0.5)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    // If you change to 'pie', you might want to remove the 'scales' option
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Transactions' } },
+                        x: { title: { display: true, text: 'Type' } }
+                    }
+                }
+            });
+        </script>
+{% endif %}
+</body>
+</html>
